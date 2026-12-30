@@ -1,0 +1,20 @@
+name: build-exe
+on: [push, workflow_dispatch]
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: 7z x cipung.zip
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: dtolnay/rust-toolchain@stable
+      - run: npm install
+        working-directory: cipung
+      - run: npm run tauri build -- --no-bundle
+        working-directory: cipung
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cipung-portable
+          path: cipung/src-tauri/target/release/cipung.exe
+          if-no-files-found: error
